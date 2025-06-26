@@ -15,6 +15,7 @@ from .utils import (
 from .modulive_component import ModuliveComponent
 from .section import Section
 from .clip_wrapper import ClipWrapper
+from .record_slot import RecordSlot
 
 
 class Module(ModuliveComponent):
@@ -75,14 +76,24 @@ class Module(ModuliveComponent):
             elif row_type == Types.DYNAMIC_CLIP:
                 if config_clip:
                     clips = []
+                    record_slots = []
                     for child_track in self._child_tracks:
-                        if child_track.clip_slots[idx].has_clip:
+                        clip_slot = child_track.clip_slots[idx]
+                        if (
+                            clip_slot.will_record_on_start
+                            or clip_slot.has_clip
+                            and clip_slot.name == "RECORD_CLIP"
+                        ):
+                            record_slots.append(RecordSlot(clip_slot))
+                        elif child_track.clip_slots[idx].has_clip:
                             clips.append(
                                 ClipWrapper(
                                     child_track.clip_slots[idx].clip, child_track, self
                                 )
                             )
-                    self._dynamic_clips.append(DynamicClip(config_clip, clips))
+                    self._dynamic_clips.append(
+                        DynamicClip(config_clip, clips, record_slots)
+                    )
             elif row_type == Types.MACRO_VARIATION:
                 if config_clip:
                     track_clips = []

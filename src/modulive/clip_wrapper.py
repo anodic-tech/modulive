@@ -95,7 +95,12 @@ class ClipWrapper(ModuliveComponent):
             old_value = self._clip.launch_quantization
             self._clip.launch_quantization = quantization
             self._midi_action(
-                partial(self.fire, force_legato=force_legato, _q_reset=old_value, callback=callback)
+                partial(
+                    self.fire,
+                    force_legato=force_legato,
+                    _q_reset=old_value,
+                    callback=callback,
+                )
             )
             return
 
