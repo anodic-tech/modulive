@@ -15,7 +15,9 @@ def handle_dynamic_key_press(wooting, modulive, params, value):
     module = modulive.get_active_module(xy)
     if module:
         if "ctrl" in wooting.get_state()["modifiers"]:
-            modulive.unset_active_module(xy)
+            clip = module.get_dynamic_clips()[idx]
+            if clip:
+                clip.clear()
         elif "shift" in wooting.get_state()["modifiers"]:
             clip = module.get_dynamic_clips()[idx]
             if clip:
@@ -39,11 +41,15 @@ def handle_dynamic_key_feedback(_, modulive, params, btn, note):
     if module:
         dc = module.get_dynamic_clips()[idx]
         if dc:
+            color = dc.get_color_index()
             animation = Animations.DIM
             if dc.get_is_playing():
                 animation = Animations.MEDIUM
             if dc.get_is_triggered():
                 animation = Animations.FLASHING
-            btn.send_midi((MIDI_NOTE_ON_STATUS + animation, note, dc.get_color_index()))
+            if dc.get_is_recording():
+                color = 56
+                animation = Animations.FLASHING
+            btn.send_midi((MIDI_NOTE_ON_STATUS + animation, note, color))
         else:
             btn.send_midi((MIDI_NOTE_ON_STATUS + Animations.DIM, note, 127))

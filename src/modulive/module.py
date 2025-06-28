@@ -5,6 +5,7 @@ from modulive.macro_variation import MacroVariation
 from .utils import (
     activate_track,
     catch_exception,
+    clip_slot_can_record,
     deactivate_track,
     get_children,
     get_main_device,
@@ -78,13 +79,17 @@ class Module(ModuliveComponent):
                     clips = []
                     record_slots = []
                     for child_track in self._child_tracks:
-                        clip_slot = child_track.clip_slots[idx]
-                        if (
-                            clip_slot.will_record_on_start
-                            or clip_slot.has_clip
-                            and clip_slot.name == "RECORD_CLIP"
+                        new_clip_slot = child_track.clip_slots[idx]
+                        if clip_slot_can_record(child_track, new_clip_slot) or (
+                            new_clip_slot.has_clip
+                            and (
+                                new_clip_slot.clip.name == "RECORD_CLIP"
+                                or new_clip_slot.clip.is_recording
+                            )
                         ):
-                            record_slots.append(RecordSlot(clip_slot))
+                            record_slots.append(
+                                RecordSlot(new_clip_slot, child_track, self)
+                            )
                         elif child_track.clip_slots[idx].has_clip:
                             clips.append(
                                 ClipWrapper(

@@ -192,3 +192,13 @@ def route_io(device_io, name):
 
     if matched_type:
         device_io.routing_type = matched_type
+
+
+def clip_slot_can_record(track, clip_slot):
+    """because clip_slot.will_record_on_start does not work"""
+    return (
+        track.can_be_armed
+        and track.arm
+        and clip_slot.has_stop_button
+        and not clip_slot.has_clip
+    )

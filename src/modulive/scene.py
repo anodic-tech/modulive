@@ -25,14 +25,14 @@ class Scene(ModuliveComponent):
 
     def get_is_playing(self):
         """Return true if a clip is playing"""
-        for clip in self._clips:
+        for clip in self._clips + self._record_slots:
             if clip.get_is_playing():
                 return True
         return False
 
     def get_is_triggered(self):
         """Return true if a clip is triggered"""
-        for clip in self._clips:
+        for clip in self._clips + self._record_slots:
             if clip.get_is_triggered() and not clip.get_is_playing():
                 return True
         return False
@@ -56,10 +56,12 @@ class Scene(ModuliveComponent):
         return self._config_clip.launch_quantization
 
     # Set
-
+    @catch_exception
     def select(self):
         """Select all clips in scene"""
-        for clip in self._clips and self._record_slots:
+        self._log("select")
+        self._log(self._record_slots)
+        for clip in self._clips + self._record_slots:
             clip.select()
 
     def deselect(self):
@@ -69,17 +71,18 @@ class Scene(ModuliveComponent):
 
     def stop(self):
         """Stop all clips in scene"""
-        for clip in self._clips and self._record_slots:
+        for clip in self._clips + self._record_slots:
             clip.stop()
 
     def clear(self):
         """Clear all record slots"""
+        self._log(self._record_slots)
         for record_slot in self._record_slots:
             record_slot.delete_clip()
 
     @catch_exception
     def disconnect(self):
         """Remove all listeners and disconnect"""
-        for clip in self._clips:
+        for clip in self._clips + self._record_slots:
             clip.disconnect()
         super().disconnect()

@@ -1,6 +1,6 @@
 """ . """
 from functools import partial
-from .utils import catch_exception, get_commands, get_name
+from .utils import catch_exception, clip_slot_can_record, get_commands, get_name
 from .modulive_component import ModuliveComponent
 from threading import Timer
 
@@ -47,6 +47,8 @@ class RecordSlot(ModuliveComponent):
     def select(self):
         """Fires clip"""
         self._slot.fire()
+        #hack to rerender on finish recording
+        self._midi_action(self._broadcast_update)
 
     @catch_exception
     def stop(self):
@@ -68,16 +70,16 @@ class RecordSlot(ModuliveComponent):
         """Broadcast state change on color or name update"""
 
         self._add_listener(
-            self._slot.has_clip_listener,
+            self._slot.add_has_clip_listener,
             self._slot.has_clip_has_listener,
             self._slot.remove_has_clip_listener,
             self._broadcast_update,
         )
         self._add_listener(
-            self._slot.has_clip_listener,
+            self._slot.add_has_clip_listener,
             self._slot.has_clip_has_listener,
             self._slot.remove_has_clip_listener,
-            self._rename_clip,
+            lambda: self._midi_action(self._rename_clip),
         )
         self._add_listener(
             self._slot.add_playing_status_listener,
