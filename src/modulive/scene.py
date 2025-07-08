@@ -59,8 +59,6 @@ class Scene(ModuliveComponent):
     @catch_exception
     def select(self):
         """Select all clips in scene"""
-        self._log("select")
-        self._log(self._record_slots)
         for clip in self._clips + self._record_slots:
             clip.select()
 

@@ -173,13 +173,9 @@ class Module(ModuliveComponent):
     def get_active_section(self):
         """
         Get currently playing section
-        If no playing section get triggered section
         """
         for section in self._sections:
             if section and section.get_is_playing():
-                return section
-        for section in self._sections:
-            if section and section.get_is_triggered():
                 return section
         return None
 
@@ -204,7 +200,20 @@ class Module(ModuliveComponent):
                     for chain in device.chains:
                         if chain.name == mapping:
                             return chain
+        if self._get_default_mapping():
+            return self._get_default_mapping()
         return None
+
+    @catch_exception
+    def _get_default_mapping(self):
+        """Get the chain object correspding to the default mapping"""
+        for device in self._config_track.devices:
+            if device.name == "__MAPPINGS__":
+                for chain in device.chains:
+                    if chain.name == 'DEFAULT':
+                        return chain
+        return None
+
 
     # TODO: consolidate these GETs
 
@@ -410,8 +419,8 @@ class Module(ModuliveComponent):
             for section in self._sections:
                 if section:
                     section.stop()
-            for mv_name in self._sections[idx].get_macro_variation_names():
-                mv = self.get_macro_variation_by_name(mv_name)
+            mv = self.get_macro_variation_by_name(self._sections[idx].get_macro_variation_names())
+            if mv:
                 mv.ramp(self._sections[idx].get_quantization())
             self._sections[idx].select()
             self.modulive.focus_track(None)

@@ -95,6 +95,7 @@ class Modulive(ControlSurface):
             .parameters[1]
             .value,
             "tempo": self.song().tempo,
+            "session_record": self.song().session_record
         }
 
     def get_active_params(self, xy):
@@ -255,6 +256,10 @@ class Modulive(ControlSurface):
         for track in self.song().tracks:
             for device in track.devices:
                 update_device_routing(device)
+
+    def toggle_session_record(self):
+        """Toggle session record"""
+        self.song().session_record = not self.song().session_record
 
     # Updates
     @debounce(0.001)

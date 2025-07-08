@@ -81,6 +81,7 @@ KEYS = [
         "functions": ["<DYNAMIC_KEY>(Y,7)", "<MODULE_KEY>(Y,15)"],
     },
     {"name": "pause", "note": 72, "functions": ["<MODULE_INDICATOR_KEY>(Y)"]},
+    {"name": "tab", "note": 73, "functions": ["<SESSION_RECORD_KEY>()"]},
     {"name": "lshift", "note": 125, "functions": ["<MODIFIER_KEY>(shift)"]},
     {"name": "lctrl", "note": 126, "functions": ["<MODIFIER_KEY>(ctrl)"]},
     {"name": "rctrl", "note": 127, "functions": ["<RESET_KEY>()"]},

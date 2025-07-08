@@ -15,6 +15,7 @@ from modulive_wootingone.macro_variation_key import (
     handle_variation_key_feedback,
     handle_variation_key_press,
 )
+from modulive_wootingone.session_record_key import handle_session_record_key_feedback, handle_session_record_key_press
 from modulive_wootingone.wooting_key import WootingKey
 
 from modulive_wootingone.modifier_key import (
@@ -64,6 +65,10 @@ KEY_TYPES = {
     "MODULE_INDICATOR_KEY": {
         "input": handle_module_indicator_key_press,
         "output": handle_module_indicator_key_feedback,
+    },
+    "SESSION_RECORD_KEY": {
+        "input": handle_session_record_key_press,
+        "output": handle_session_record_key_feedback,
     },
     "RESET_KEY": {"input": handle_reset_key_press},
 }

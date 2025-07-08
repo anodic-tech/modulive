@@ -1,6 +1,6 @@
 """ . """
 from modulive.scene import Scene
-from .utils import catch_exception
+from .utils import catch_exception, get_arguments, get_commands
 
 
 # TODO: Come up with a better name
@@ -10,6 +10,14 @@ class DynamicClip(Scene):
     @catch_exception
     def __init__(self, config_clip, clips, record_slots):
         super().__init__(config_clip, clips, record_slots)
+
+    def _arguments(self):
+        """."""
+        return get_arguments(self._config_clip.name)
+
+    def _commands(self):
+        """."""
+        return get_commands(self._config_clip.name)
 
     def select(self):
         """Select all clips in dynamic clip"""
@@ -24,3 +32,8 @@ class DynamicClip(Scene):
         for clip in self._clips:
             if clip._clip != self._config_clip:
                 clip.deselect()
+
+class DynamicClipCommandTypes:  # pylint: disable=too-few-public-methods
+    """Clip Commands mappings to readable variables"""
+
+    RECORD_LENGTH = "RECORD_LENGTH"

@@ -47,8 +47,6 @@ class RecordSlot(ModuliveComponent):
     def select(self):
         """Fires clip"""
         self._slot.fire()
-        #hack to rerender on finish recording
-        self._midi_action(self._broadcast_update)
 
     @catch_exception
     def stop(self):

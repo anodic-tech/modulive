@@ -28,9 +28,9 @@ color_index_map = {
     55: 90,  # white
 }
 
-indices_x = [0, 1, 4, 5, 8, 9, 12]
-indices_y = [2, 3, 6, 7, 10, 11, 15]
-indices_xy = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15]
+indices_x = [1, 2, 5, 6, 9, 10, 13]
+indices_y = [3, 4, 7, 8, 11, 12, 16]
+indices_xy = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16]
 
 
 class ModuliveMFT(ModuliveSurface):
@@ -69,11 +69,11 @@ class ModuliveMFT(ModuliveSurface):
 
         # Assign Crossfader
         crossfader = self.song().master_track.mixer_device.crossfader
-        self._assign_encoder(13, crossfader, 55)
+        self._assign_encoder(14, crossfader, 55)
 
         # Assign Dynamic Param
         dynamic_param = self.modulive.get_dynamic_param()
-        self._assign_encoder(14, dynamic_param[0], color=dynamic_param[1])
+        self._assign_encoder(15, dynamic_param[0], color=dynamic_param[1])
 
         if self.modulive.get_focused_track():
             track = self.modulive.get_focused_track()
