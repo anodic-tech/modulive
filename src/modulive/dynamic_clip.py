@@ -33,6 +33,7 @@ class DynamicClip(Scene):
             if clip._clip != self._config_clip:
                 clip.deselect()
 
+
 class DynamicClipCommandTypes:  # pylint: disable=too-few-public-methods
     """Clip Commands mappings to readable variables"""
 

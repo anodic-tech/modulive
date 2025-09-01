@@ -11,3 +11,5 @@ class Types:  # pylint: disable=too-few-public-methods
     DYNAMIC_CLIP = "DC"
     MAP = "Mod"
     INTEGRATED = "I"
+
+VALID_COLOR_INDICES = [1,9,12,13,20,24,28,39,56,59,61]

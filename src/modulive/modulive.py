@@ -91,11 +91,9 @@ class Modulive(ControlSurface):
                 else None,
             },
             "xfade": self.song().master_track.mixer_device.crossfader.value,
-            "variation_knob": get_main_device(self.song().master_track)
-            .parameters[1]
-            .value,
+            "variation_knob": get_main_device(self.song().master_track).parameters[1].value,
             "tempo": self.song().tempo,
-            "session_record": self.song().session_record
+            "session_record": self.song().session_record,
         }
 
     def get_active_params(self, xy):
@@ -129,10 +127,7 @@ class Modulive(ControlSurface):
     @catch_exception
     def set_active_module(self, xy, module):
         """Set active module"""
-        if (
-            self._active_modules["X"] is not module
-            and self._active_modules["Y"] is not module
-        ):
+        if self._active_modules["X"] is not module and self._active_modules["Y"] is not module:
             module.activate(xy)
             self._active_modules[xy] = module
             self.broadcast_update()
@@ -141,15 +136,8 @@ class Modulive(ControlSurface):
     def unset_active_module(self, xy):
         """Unset active module"""
         xfade = self.song().master_track.mixer_device.crossfader
-        if (
-            xy == "X"
-            and xfade.value < xfade.max
-            or xy == "Y"
-            and xfade.value > xfade.min
-        ):
-            self.show_message(
-                "Crossfader must be fully transitioned before unsetting module."
-            )
+        if xy == "X" and xfade.value < xfade.max or xy == "Y" and xfade.value > xfade.min:
+            self.show_message("Crossfader must be fully transitioned before unsetting module.")
             return
         self._active_modules[xy].deactivate()
         self._active_modules[xy] = None
@@ -161,6 +149,11 @@ class Modulive(ControlSurface):
         self.song().stop_all_clips()
 
     @catch_exception
+    def trigger_next_section(self, xy):
+        """Trigger next section"""
+        self._active_modules[xy].trigger_next_section()
+
+    @catch_exception
     def _create_midi_buttons(self):
         """Instantiate array of buttons to receive internal midi calls"""
         self._midi_actions = deque()
@@ -168,9 +161,7 @@ class Modulive(ControlSurface):
         self._current_midi_button = 0
         i = 0
         while i < self.MIDI_QUEUE_SIZE:
-            self._midi_buttons[i] = ButtonElement(
-                True, MIDI_NOTE_TYPE, 15, i, name="global_button"
-            )
+            self._midi_buttons[i] = ButtonElement(True, MIDI_NOTE_TYPE, 15, i, name="global_button")
             self._midi_buttons[i].add_value_listener(self._on_midi_button_trigger)
             i += 1
 
@@ -234,10 +225,7 @@ class Modulive(ControlSurface):
         """Iterate through every device, set up audio/midi routing"""
 
         def update_device_routing(device):
-            if (
-                get_type(device.name) == Types.MAP
-                and device.class_name == "MxDeviceAudioEffect"
-            ):
+            if get_type(device.name) == Types.MAP and device.class_name == "MxDeviceAudioEffect":
                 target_track_name = get_name(device.name)
 
                 route_io(device.audio_inputs[0], "No Input")
@@ -287,9 +275,7 @@ class Modulive(ControlSurface):
         if not os.path.exists(log_dir):
             os.mkdir(log_dir, 0o755)
         log_path = os.path.join(log_dir, "modulive.log")
-        open(  # pylint: disable=consider-using-with,unspecified-encoding
-            log_path, "w"
-        ).close()
+        open(log_path, "w").close()  # pylint: disable=consider-using-with,unspecified-encoding
         self.log_file_handler = logging.FileHandler(log_path)
         formatter = logging.Formatter("(%(asctime)s) [%(levelname)s] %(message)s")
         self.log_file_handler.setFormatter(formatter)

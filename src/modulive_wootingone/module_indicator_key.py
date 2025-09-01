@@ -25,8 +25,6 @@ def handle_module_indicator_key_feedback(_, modulive, params, btn, note):
     xy = params[0]
     module = modulive.get_active_module(xy)
     if module:
-        btn.send_midi(
-            (MIDI_NOTE_ON_STATUS + Animations.MEDIUM, note, module.get_color_index())
-        )
+        btn.send_midi((MIDI_NOTE_ON_STATUS + Animations.MEDIUM, note, module.get_color_index()))
     else:
         btn.send_midi((MIDI_NOTE_ON_STATUS + Animations.DIM, note, 0))

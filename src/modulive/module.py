@@ -42,6 +42,8 @@ class Module(ModuliveComponent):
         self._macro_variations = []
         self._sections = []
         self._dynamic_clips = []
+        self._selected_section = None
+        self._stored_values = {}
 
         self._build_tree()
 
@@ -54,6 +56,8 @@ class Module(ModuliveComponent):
         self._macro_variations = []
         self._sections = []
         self._dynamic_clips = []
+        self._selected_section = None
+        self._stored_values = {}
 
         for idx, clip_slot in enumerate(self._config_track.clip_slots):
             row_type = get_type(self._song.scenes[idx].name)
@@ -67,9 +71,7 @@ class Module(ModuliveComponent):
                     for child_track in self._child_tracks:
                         if child_track.clip_slots[idx].has_clip:
                             clips.append(
-                                ClipWrapper(
-                                    child_track.clip_slots[idx].clip, child_track, self
-                                )
+                                ClipWrapper(child_track.clip_slots[idx].clip, child_track, self, child_track.name + str(idx))
                             )
                     self._sections.append(Section(config_clip, clips))
                 else:
@@ -87,29 +89,19 @@ class Module(ModuliveComponent):
                                 or new_clip_slot.clip.is_recording
                             )
                         ):
-                            record_slots.append(
-                                RecordSlot(new_clip_slot, child_track, self)
-                            )
+                            record_slots.append(RecordSlot(new_clip_slot, child_track, self))
                         elif child_track.clip_slots[idx].has_clip:
                             clips.append(
-                                ClipWrapper(
-                                    child_track.clip_slots[idx].clip, child_track, self
-                                )
+                                ClipWrapper(child_track.clip_slots[idx].clip, child_track, self, child_track.name + str(idx))
                             )
-                    self._dynamic_clips.append(
-                        DynamicClip(config_clip, clips, record_slots)
-                    )
+                    self._dynamic_clips.append(DynamicClip(config_clip, clips, record_slots))
             elif row_type == Types.MACRO_VARIATION:
                 if config_clip:
                     track_clips = []
                     for child_track in self._child_tracks:
                         if child_track.clip_slots[idx].has_clip:
-                            track_clips.append(
-                                [child_track, child_track.clip_slots[idx].clip]
-                            )
-                    self._macro_variations.append(
-                        MacroVariation(config_clip, track_clips)
-                    )
+                            track_clips.append([child_track, child_track.clip_slots[idx].clip])
+                    self._macro_variations.append(MacroVariation(config_clip, track_clips))
                 else:
                     self._macro_variations.append(None)
 
@@ -184,9 +176,13 @@ class Module(ModuliveComponent):
         Get currently triggered section
         """
         for section in self._sections:
-            if section and section.get_is_triggered():
+            if section and section.get_section_is_triggered():
                 return section
         return None
+    
+    def get_selected_section(self):
+        """Get currently triggered/playing section (based on memory)"""
+        return self._selected_section
 
     @catch_exception
     def _get_current_mapping(self):
@@ -210,17 +206,17 @@ class Module(ModuliveComponent):
         for device in self._config_track.devices:
             if device.name == "__MAPPINGS__":
                 for chain in device.chains:
-                    if chain.name == 'DEFAULT':
+                    if chain.name == "DEFAULT":
                         return chain
         return None
-
 
     # TODO: consolidate these GETs
 
     @catch_exception
     def get_dynamic_clips(self):
         """Get a list of dynamic clips for the active mapping"""
-        dync = [None, None, None, None, None, None, None, None]
+        dync = [None, None, None, None, None, None, None, None,
+                None, None, None, None, None, None, None, None]
 
         mapping = self._get_current_mapping()
         if not mapping:
@@ -266,7 +262,8 @@ class Module(ModuliveComponent):
     @catch_exception
     def get_params(self):
         """Get a list of params for the active mapping"""
-        params = [None, None, None, None, None, None, None]
+        params = [None, None, None, None, None, None, None,
+                  None, None, None, None, None, None, None]
 
         mapping = self._get_current_mapping()
         if not mapping:
@@ -412,6 +409,7 @@ class Module(ModuliveComponent):
     def stop(self):
         """Stop all clips in module"""
         self._track.stop_all_clips()
+        self._selected_section = None
 
     def select_section(self, idx):
         """Select Section at index"""
@@ -422,6 +420,8 @@ class Module(ModuliveComponent):
             mv = self.get_macro_variation_by_name(self._sections[idx].get_macro_variation_names())
             if mv:
                 mv.ramp(self._sections[idx].get_quantization())
+            self._selected_section = self._sections[idx]
+            self._clear_stored_params()
             self._sections[idx].select()
             self.modulive.focus_track(None)
 
@@ -432,14 +432,42 @@ class Module(ModuliveComponent):
             mvs[idx].select()
 
     def stop_section(self, idx):
-        """Select Section at index"""
+        """Stop Section at index"""
         if self._sections[idx]:
             self._sections[idx].stop()
+
+    def trigger_next_section(self):
+        """Trigger next section"""
+        found_playing = False
+        for idx, section in enumerate(self._sections):
+            if found_playing:
+                self.select_section(idx)
+                return
+            if section and section.get_is_playing():
+                found_playing = True
+        self.select_section(0)
 
     def deselect_macro_variation(self, idx):
         """deSelect Macro Variation at index"""
         if self._macro_variations[idx]:
             self._macro_variations[idx].deselect()
+
+    def store_params(self, params, id):
+        """Store param values"""
+        self._stored_values[id] = params
+
+    def retrieve_stored_params(self, id):
+        """Retrieve stored param values"""
+        try:
+            value = self._stored_values[id]
+            self._stored_values[id] = None
+            return value
+        except:
+            return None
+
+    def _clear_stored_params(self):
+        """Store param values"""
+        self._stored_values = {}
 
     def _add_name_and_color_listeners(self):
         """Broadcast state change on color or name update to a track"""

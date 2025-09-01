@@ -34,6 +34,12 @@ class RecordSlot(ModuliveComponent):
     def is_recording(self):
         """Return true if slot is recording"""
         return self._slot.is_recording
+    
+    def get_color_index(self):
+        """Get clip color index"""
+        if self.has_clip():
+            return self._slot.clip.color_index
+        return 28
 
     def get_track(self):
         """."""

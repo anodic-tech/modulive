@@ -5,9 +5,7 @@ from _Framework.ControlSurfaceComponent import ControlSurfaceComponent  # type: 
 logger = logging.getLogger("modulive")
 
 
-class ModuliveComponent(
-    ControlSurfaceComponent
-):  # pylint: disable=too-few-public-methods
+class ModuliveComponent(ControlSurfaceComponent):  # pylint: disable=too-few-public-methods
     """Extendable component providing Modulive specific methods."""
 
     def __init__(self):

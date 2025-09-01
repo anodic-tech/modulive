@@ -28,9 +28,9 @@ color_index_map = {
     55: 90,  # white
 }
 
-indices_x = [1, 2, 5, 6, 9, 10, 13]
-indices_y = [3, 4, 7, 8, 11, 12, 16]
-indices_xy = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 16]
+indices_x = [1, 5, 6, 9, 10, 13, 14]
+indices_y = [4, 7, 8, 11, 12, 15, 16]
+indices_xy = [1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
 
 
 class ModuliveMFT(ModuliveSurface):
@@ -53,9 +53,7 @@ class ModuliveMFT(ModuliveSurface):
                 self.buttons[i] = EncoderElement(
                     MIDI_CC_TYPE, MIDI_SWITCH_CHANNEL, i, Live.MidiMap.MapMode.absolute
                 )
-                self.buttons[i].add_value_listener(
-                    partial(self._on_midi_button_trigger, i)
-                )
+                self.buttons[i].add_value_listener(partial(self._on_midi_button_trigger, i))
                 i += 1
 
     def _update_mapping(self):
@@ -69,11 +67,11 @@ class ModuliveMFT(ModuliveSurface):
 
         # Assign Crossfader
         crossfader = self.song().master_track.mixer_device.crossfader
-        self._assign_encoder(14, crossfader, 55)
+        self._assign_encoder(2, crossfader, 55)
 
         # Assign Dynamic Param
         dynamic_param = self.modulive.get_dynamic_param()
-        self._assign_encoder(15, dynamic_param[0], color=dynamic_param[1])
+        self._assign_encoder(3, dynamic_param[0], color=dynamic_param[1])
 
         if self.modulive.get_focused_track():
             track = self.modulive.get_focused_track()
@@ -85,19 +83,17 @@ class ModuliveMFT(ModuliveSurface):
         else:
             if self.modulive.get_active_module("X"):
                 params = self.modulive.get_active_module("X").get_params()
-                for i, n in enumerate(indices_x):
+                indices = indices_x
+                if len(params) > 7:
+                    indices = indices_xy
+                for i, n in enumerate(indices):
                     if params[i]:
-                        self._assign_encoder(
-                            n, params[i]["param"], params[i]["color_index"]
-                        )
-
+                        self._assign_encoder(n, params[i]["param"], params[i]["color_index"])
             if self.modulive.get_active_module("Y"):
                 params = self.modulive.get_active_module("Y").get_params()
                 for i, n in enumerate(indices_y):
                     if params[i]:
-                        self._assign_encoder(
-                            n, params[i]["param"], params[i]["color_index"]
-                        )
+                        self._assign_encoder(n, params[i]["param"], params[i]["color_index"])
 
     def _assign_encoder(self, n, param, color=None, min=None, max=None):
         """Assign an encoder to a parameter"""

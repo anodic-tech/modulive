@@ -5,6 +5,8 @@ import re
 import logging
 from threading import Timer
 
+from modulive.constants import VALID_COLOR_INDICES
+
 logger = logging.getLogger("modulive")
 
 
@@ -196,9 +198,20 @@ def route_io(device_io, name):
 
 def clip_slot_can_record(track, clip_slot):
     """because clip_slot.will_record_on_start does not work"""
-    return (
-        track.can_be_armed
-        and track.arm
-        and clip_slot.has_stop_button
-        and not clip_slot.has_clip
-    )
+    return track.can_be_armed and track.arm and clip_slot.has_stop_button and not clip_slot.has_clip
+
+
+def is_valid_color_index(idx):
+    """return whether color index is valid"""
+    return idx in VALID_COLOR_INDICES
+
+def get_param_values(track, clip):
+    param_values = []
+    device = get_main_device(track)
+    for param in device.parameters:
+        envelope = clip.automation_envelope(param)
+        if envelope:
+            param_values.append(
+                {"param": param, "target_value": envelope.value_at_time(0.1)}
+                )
+    return param_values

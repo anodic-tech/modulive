@@ -15,7 +15,11 @@ from modulive_wootingone.macro_variation_key import (
     handle_variation_key_feedback,
     handle_variation_key_press,
 )
-from modulive_wootingone.session_record_key import handle_session_record_key_feedback, handle_session_record_key_press
+from modulive_wootingone.next_section_key import handle_next_section_key_feedback, handle_next_section_key_press
+from modulive_wootingone.session_record_key import (
+    handle_session_record_key_feedback,
+    handle_session_record_key_press,
+)
 from modulive_wootingone.wooting_key import WootingKey
 
 from modulive_wootingone.modifier_key import (
@@ -70,6 +74,10 @@ KEY_TYPES = {
         "input": handle_session_record_key_press,
         "output": handle_session_record_key_feedback,
     },
+    "NEXT_SECTION_KEY": {
+        "input": handle_next_section_key_press,
+        "output": handle_next_section_key_feedback,
+    },
     "RESET_KEY": {"input": handle_reset_key_press},
 }
 
@@ -110,9 +118,7 @@ class ModuliveWootingOne(ModuliveSurface):
                             )
                         )
                 self._key_handlers.append(
-                    WootingKey(
-                        key["name"], key["note"], input_handlers, output_handlers
-                    )
+                    WootingKey(key["name"], key["note"], input_handlers, output_handlers)
                 )
 
             self._update_mapping()

@@ -33,17 +33,10 @@ class Socket(ModuliveComponent):
         try:
             self._socket.bind(LOCAL_ADDRESS)
             self._log(
-                "Starting on: "
-                + str(LOCAL_ADDRESS)
-                + ", remote addr: "
-                + str(REMOTE_ADDRESS)
+                "Starting on: " + str(LOCAL_ADDRESS) + ", remote addr: " + str(REMOTE_ADDRESS)
             )
         except Exception:
-            msg = (
-                "ERROR: Cannot bind to "
-                + str(LOCAL_ADDRESS)
-                + ", port in use. Trying again..."
-            )
+            msg = "ERROR: Cannot bind to " + str(LOCAL_ADDRESS) + ", port in use. Trying again..."
             self._error(msg)
             timer = Timer(5, self.bind)
             timer.start()

@@ -1,6 +1,6 @@
 """ . """
 from functools import partial
-from .utils import catch_exception, get_commands, get_name
+from .utils import catch_exception, get_commands, get_name, get_param_values, update_parameter_value
 from .modulive_component import ModuliveComponent
 from threading import Timer
 
@@ -9,7 +9,7 @@ class ClipWrapper(ModuliveComponent):
     """ClipWrapper component"""
 
     @catch_exception
-    def __init__(self, clip, track, module):
+    def __init__(self, clip, track, module, id):
         super().__init__()
 
         self._clip = clip
@@ -18,6 +18,9 @@ class ClipWrapper(ModuliveComponent):
 
         self._trigger_callbacks = []
         self._add_listeners()
+
+        self._id = id
+        self._log(self._id)
 
     def get_name(self):
         """Get main track name"""
@@ -51,8 +54,21 @@ class ClipWrapper(ModuliveComponent):
             return
         for command in self._commands():
             if command == ClipCommandTypes.HOLD:
-                self._clip.legato = 1
-                self.fire()
+                self.fire(force_legato=True)
+                return
+            if command == ClipCommandTypes.TOGGLE:
+                if not self.get_is_playing():
+                    self.fire(force_legato=True)
+                else:
+                    self.return_to_section()
+                return
+            if command == ClipCommandTypes.HOLD_PARAMS:
+                self._hold_params()
+                return
+            if command == ClipCommandTypes.TOGGLE_PARAMS:
+                if not self._release_params():
+                    self._hold_params()
+                return
             elif command == ClipCommandTypes.FOCUS:
                 self.modulive.focus_track(self._track)
 
@@ -61,26 +77,27 @@ class ClipWrapper(ModuliveComponent):
         """Call clip's deselect actions"""
         for command in self._commands():
             if command == ClipCommandTypes.HOLD:
-                if self.get_is_playing() or self.get_is_triggered():
-                    active_section = self._module.get_active_section()
-                    section_clip = (
-                        active_section.get_clip_for_track(self._track)
-                        if active_section
-                        else None
-                    )
-                    callback = None
-                    triggered_section = self._module.get_triggered_section()
-                    if triggered_section:
-                        callback = triggered_section.get_clip_for_track(
-                            self._track
-                        ).fire
-                    if section_clip:
-                        section_clip.fire(
-                            force_legato=True,
-                            quantization=self._clip.launch_quantization,
-                            _q_reset=None,
-                            callback=callback,
-                        )
+                self.return_to_section()
+                return
+            if command == ClipCommandTypes.HOLD_PARAMS:
+                self._release_params()
+                return
+
+    @catch_exception
+    def return_to_section(self):
+        """Return to the active section"""
+        if self.get_is_playing() or self.get_is_triggered():
+            active_section = self._module.get_selected_section()
+            section_clip = (
+                active_section.get_clip_for_track(self._track) if active_section else None
+            )
+            if section_clip:
+                section_clip.fire(
+                    force_legato=True,
+                    quantization=self._clip.launch_quantization,
+                    _q_reset=None,
+                    callback=None
+                )
 
     @catch_exception
     def fire(self, force_legato=False, quantization=None, _q_reset=None, callback=None):
@@ -91,6 +108,10 @@ class ClipWrapper(ModuliveComponent):
         _q-reset - internal parameter to change quantization back after firing
         callback - function to run after clip is triggered
         """
+
+        if self._clip.muted:
+            return
+
         if quantization:
             old_value = self._clip.launch_quantization
             self._clip.launch_quantization = quantization
@@ -100,7 +121,7 @@ class ClipWrapper(ModuliveComponent):
                     force_legato=force_legato,
                     _q_reset=old_value,
                     callback=callback,
-                )
+                ), True
             )
             return
 
@@ -123,6 +144,28 @@ class ClipWrapper(ModuliveComponent):
     def stop(self):
         """"""
         self._clip.stop()
+
+    def _hold_params(self):
+        """Toggle all param automation values assigned to clip without playing clip. Stores current values"""
+        self._release_params()
+        stored_values = []
+        target_values = get_param_values(self._track, self._clip)
+        for target_value in target_values:
+            stored_value = {
+                "param": target_value["param"],
+                "target_value": target_value["param"].value
+            }
+            stored_values.append(stored_value)
+            update_parameter_value(target_value["param"], target_value["target_value"])
+        self._module.store_params(stored_values, self._id)
+
+    def _release_params(self):
+        """Pop stored params values"""
+        stored_values = self._module.retrieve_stored_params(self._id)
+        if not stored_values: return False
+        for stored_value in stored_values:
+            update_parameter_value(stored_value["param"], stored_value["target_value"])
+        return True
 
     @catch_exception
     def _run_trigger_callbacks(self):
@@ -165,4 +208,7 @@ class ClipCommandTypes:  # pylint: disable=too-few-public-methods
     """Clip Commands mappings to readable variables"""
 
     HOLD = "HOLD"
+    TOGGLE = "TOGGLE"
     FOCUS = "FOCUS"
+    HOLD_PARAMS = "HOLD_PARAMS"
+    TOGGLE_PARAMS = "TOGGLE_PARAMS"

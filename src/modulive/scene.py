@@ -1,5 +1,5 @@
 """ . """
-from .utils import catch_exception, get_name
+from .utils import catch_exception, get_name, is_valid_color_index
 from .modulive_component import ModuliveComponent
 
 
@@ -21,7 +21,12 @@ class Scene(ModuliveComponent):
 
     def get_color_index(self):
         """Get track color index"""
-        return self._config_clip.color_index
+        if is_valid_color_index(self._config_clip.color_index):
+            return self._config_clip.color_index
+        for clip in self._clips + self._record_slots:
+            if is_valid_color_index(clip.get_color_index()):
+                return clip.get_color_index()
+        return 0
 
     def get_is_playing(self):
         """Return true if a clip is playing"""
@@ -74,7 +79,6 @@ class Scene(ModuliveComponent):
 
     def clear(self):
         """Clear all record slots"""
-        self._log(self._record_slots)
         for record_slot in self._record_slots:
             record_slot.delete_clip()
 

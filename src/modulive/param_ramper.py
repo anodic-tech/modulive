@@ -11,9 +11,7 @@ class ParamRamper(ModuliveComponent):
     def __init__(self):
         super().__init__()
 
-        self._scheduler = Live.Base.Timer(
-            callback=self.on_tick, interval=1, repeat=True
-        )
+        self._scheduler = Live.Base.Timer(callback=self.on_tick, interval=1, repeat=True)
         self._scheduler.start()
         self._ramping_params = []
 
@@ -48,9 +46,7 @@ class ParamRamper(ModuliveComponent):
         if len(self._ramping_params) > 0:
             self._do_ramp()
             self._last_beat = self._song.get_current_beats_song_time().beats
-            self._last_subdivision = (
-                self._song.get_current_beats_song_time().sub_division
-            )
+            self._last_subdivision = self._song.get_current_beats_song_time().sub_division
             self._last_tick = self._song.get_current_beats_song_time().ticks
 
     @catch_exception
@@ -76,8 +72,7 @@ class ParamRamper(ModuliveComponent):
             elif ticks_remaining < 100:
                 value_difference = float(param["target_value"] - param["param"].value)
                 new_value = (
-                    tick_difference / ticks_remaining * value_difference
-                    + param["param"].value
+                    tick_difference / ticks_remaining * value_difference + param["param"].value
                 )
                 update_parameter_value(param["param"], new_value)
 

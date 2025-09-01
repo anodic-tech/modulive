@@ -39,8 +39,6 @@ def handle_section_key_feedback(_, modulive, params, btn, note):
                 animation = Animations.MEDIUM
             if section.get_is_triggered():
                 animation = Animations.FLASHING
-            btn.send_midi(
-                (MIDI_NOTE_ON_STATUS + animation, note, section.get_color_index())
-            )
+            btn.send_midi((MIDI_NOTE_ON_STATUS + animation, note, section.get_color_index()))
         else:
             btn.send_midi((MIDI_NOTE_ON_STATUS + Animations.DIM, note, 127))

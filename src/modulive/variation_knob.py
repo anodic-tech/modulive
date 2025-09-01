@@ -16,9 +16,7 @@ class VariationKnob(ModuliveComponent):
         self._knob.add_value_listener(self._on_knob_value_changed)
 
         self._is_locked = False
-        self._lock_timer = Live.Base.Timer(
-            callback=self._unlock, interval=100, repeat=False
-        )
+        self._lock_timer = Live.Base.Timer(callback=self._unlock, interval=100, repeat=False)
 
         self._assigned_variation = None
         self._reset_knob_flag = False
@@ -84,9 +82,7 @@ class VariationKnob(ModuliveComponent):
             return
         self._lock()
         for p in self._param_map:
-            new_value = (
-                p["starting_value"] + p["diff"] * self._knob.value / self._knob.max
-            )
+            new_value = p["starting_value"] + p["diff"] * self._knob.value / self._knob.max
             self._midi_action(partial(update_parameter_value, p["param"], new_value))
 
     def disconnect(self):
